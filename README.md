@@ -65,40 +65,81 @@ The source sprites are in [`docs/demo-campfire.ase`](docs/demo-campfire.ase) and
 
 ## Install
 
+One command. It needs only Node.js; nothing is cloned or built by hand:
+
 ```bash
-git clone <repo-url> libresprite_mcp
-cd libresprite_mcp
-npm install
-npm run build          # bundles the server into dist/index.js
-node dist/index.js setup
+npx -y libresprite-mcp@latest setup
 ```
 
-`setup` does two things:
+Without npm's registry, the same works straight from GitHub: `npx -y github:Steper158X/libresprite_mcp setup`.
+
+### Let your AI assistant install it
+
+Paste this into Claude Code, Cursor, Codex or any assistant that can run commands. It follows [AI_INSTALL.md](AI_INSTALL.md): checks Node.js, runs setup, handles clients that `setup` does not know, and tells you what to restart.
+
+```text
+Install LibreSprite MCP for me by following
+https://raw.githubusercontent.com/Steper158X/libresprite_mcp/main/AI_INSTALL.md
+```
+
+`setup` does three things and prints what it did:
 
 1. Writes the **bridge script** into LibreSprite's scripts folder
    (Windows: `%APPDATA%\LibreSprite\scripts\libresprite-mcp-bridge.js`). The script contains this server's port and a private token.
-2. Prints ready-to-paste config for MCP clients.
+2. Keeps a copy of the server in `~/.libresprite-mcp/app/`, because npx's cache can be cleaned at any time.
+3. **Registers the server with every MCP client it finds**: Claude Code (`claude mcp add --scope user`), Claude Desktop and Cursor. Existing entries in those configs are kept, and a `.bak` copy is saved before the first change.
 
-Then **close and reopen LibreSprite once.** The first line of the script is `/// listen Paint`, which makes LibreSprite load it by itself as soon as the window paints. From then on the bridge starts with LibreSprite; there is nothing to click. You can also start or restart it from **Scripts → libresprite-mcp-bridge**.
+```text
+MCP clients:
+  ✔ claude-code     registered: user scope (all projects)
+  ✔ claude-desktop  registered: C:\Users\you\AppData\Roaming\Claude\claude_desktop_config.json
+  · cursor          not-found: not installed
+```
 
-> Only `install-script` (without the client config) is also available: `node dist/index.js install-script [--dir <LibreSprite user dir>]`.
+Then:
+
+1. **Restart your MCP client** so it loads the server.
+2. **Close and reopen LibreSprite once.** The first line of the script is `/// listen Paint`, which makes LibreSprite load it by itself as soon as the window paints. From then on the bridge starts with LibreSprite; there is nothing to click. You can also start or restart it from **Scripts → libresprite-mcp-bridge**.
+
+To update, run the same command again. To remove everything, see [Uninstall](#uninstall).
+
+### `setup` options
+
+| Option | Effect |
+| --- | --- |
+| `--client claude-code,cursor` | Register only with these clients (`claude-code`, `claude-desktop`, `cursor`, `all`). Default `all`. |
+| `--no-register` | Only install the bridge script, then print the config to paste yourself. |
+| `--dir <folder>` | LibreSprite's user folder, if it is not in the default place. |
+
+### From a clone (for development)
+
+```bash
+git clone https://github.com/Steper158X/libresprite_mcp.git
+cd libresprite_mcp
+npm install            # also bundles the server into dist/index.js
+node dist/index.js setup
+```
+
+A clone is registered in place (`node <clone>/dist/index.js`), so a rebuild takes effect after restarting the client.
 
 ## Connect your MCP client
+
+`setup` does this for Claude Code, Claude Desktop and Cursor. For any other client, run `setup --no-register` and paste what it prints. It looks like this:
 
 **Claude Code**
 
 ```bash
-claude mcp add libresprite -- node /absolute/path/to/libresprite_mcp/dist/index.js
+claude mcp add --scope user libresprite -- node /absolute/path/to/dist/index.js
 ```
 
-**Claude Desktop / Cursor / other JSON-configured clients**
+**JSON-configured clients**
 
 ```json
 {
   "mcpServers": {
     "libresprite": {
       "command": "node",
-      "args": ["/absolute/path/to/libresprite_mcp/dist/index.js"]
+      "args": ["/absolute/path/to/dist/index.js"]
     }
   }
 }
@@ -263,15 +304,17 @@ Only Windows has been tested. If your folder is elsewhere, use `install-script -
 | `get_status` says `offline` although LibreSprite is open | LibreSprite was started before the script was installed: restart it, or run **Scripts → libresprite-mcp-bridge**. Check the script exists in the scripts folder. |
 | `Port 7787 is already in use` | Another MCP client is running the server. Close it, or give one of them a different `LIBRESPRITE_MCP_PORT` (then re-run `install-script` with that port in the environment). |
 | `LibreSprite did not answer … (a dialog may be open)` | A modal dialog in LibreSprite blocks scripts. Close it and retry. |
-| Bridge token rejected (LibreSprite console) | The config changed. Run `node dist/index.js install-script` and restart LibreSprite. |
+| Bridge token rejected (LibreSprite console) | The config changed. Run `setup` again and restart LibreSprite. |
 | Drawing does not show in LibreSprite's undo history | Expected; use the `undo` tool. |
 | Nothing in the browser preview | The preview only updates after a drawing call while the page is open. Draw something, or check `get_status` for the URL. |
 
 ## Uninstall
 
-1. Remove the server from your MCP client (`claude mcp remove libresprite`, or delete the JSON entry).
-2. Delete `libresprite-mcp-bridge.js` from LibreSprite's `scripts` folder.
-3. Delete `~/.libresprite-mcp/` and, if you like, `<temp>/libresprite-mcp/`.
+```bash
+npx -y libresprite-mcp@latest uninstall
+```
+
+This removes the server from Claude Code, Claude Desktop and Cursor, deletes the bridge script from LibreSprite's `scripts` folder and deletes `~/.libresprite-mcp/app/`. It keeps `~/.libresprite-mcp/config.json` (port and token) and `<temp>/libresprite-mcp/`; delete them by hand if you like.
 
 ## Development
 
@@ -290,7 +333,8 @@ node scripts/live-smoke.ts "C:/Program Files/LibreSprite/libresprite.exe"
 
 ```
 libresprite-script/libresprite-mcp-bridge.js   script that runs inside LibreSprite
-src/index.ts          CLI: serve / install-script / setup
+src/index.ts          CLI: serve / setup / uninstall / install-script
+src/clients.ts        register with Claude Code, Claude Desktop, Cursor
 src/server.ts         MCP server and instructions for the AI
 src/bridge.ts         HTTP server: bridge long-poll, preview page, SSE
 src/context.ts        mode routing, undo history, shared tool helpers

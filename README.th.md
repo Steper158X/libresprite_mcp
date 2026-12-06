@@ -65,40 +65,81 @@
 
 ## ติดตั้ง
 
+คำสั่งเดียวจบ ต้องมีแค่ Node.js ไม่ต้อง clone หรือ build เอง
+
 ```bash
-git clone <repo-url> libresprite_mcp
-cd libresprite_mcp
-npm install
-npm run build          # รวมเซิร์ฟเวอร์เป็นไฟล์เดียว dist/index.js
-node dist/index.js setup
+npx -y libresprite-mcp@latest setup
 ```
 
-`setup` ทำสองอย่าง
+ถ้าไม่อยากโหลดจาก npm ก็ติดตั้งตรงจาก GitHub ได้เหมือนกัน: `npx -y github:Steper158X/libresprite_mcp setup`
+
+### ให้ AI ติดตั้งให้
+
+คัดลอกข้อความนี้ไปวางใน Claude Code, Cursor, Codex หรือ AI ตัวไหนก็ได้ที่รันคำสั่งได้ AI จะทำตาม [AI_INSTALL.md](AI_INSTALL.md) คือตรวจ Node.js รัน setup จัดการ client ที่ `setup` ไม่รู้จัก แล้วบอกว่าต้องรีสตาร์ตอะไร
+
+```text
+Install LibreSprite MCP for me by following
+https://raw.githubusercontent.com/Steper158X/libresprite_mcp/main/AI_INSTALL.md
+```
+
+`setup` ทำสามอย่างและพิมพ์บอกว่าทำอะไรไปบ้าง
 
 1. เขียน **สคริปต์ bridge** ลงโฟลเดอร์ scripts ของ LibreSprite
    (Windows: `%APPDATA%\LibreSprite\scripts\libresprite-mcp-bridge.js`) ในสคริปต์มีพอร์ตของเซิร์ฟเวอร์และ token ส่วนตัว
-2. พิมพ์ config ที่คัดลอกไปวางใน MCP client ได้ทันที
+2. เก็บสำเนาเซิร์ฟเวอร์ไว้ที่ `~/.libresprite-mcp/app/` เพราะ cache ของ npx อาจถูกล้างเมื่อไรก็ได้
+3. **ลงทะเบียนเซิร์ฟเวอร์กับ MCP client ทุกตัวที่เจอ** ได้แก่ Claude Code (`claude mcp add --scope user`), Claude Desktop และ Cursor รายการเดิมใน config จะยังอยู่ครบ และมีการสำรองไฟล์เป็น `.bak` ก่อนแก้ครั้งแรก
 
-จากนั้น **ปิดแล้วเปิด LibreSprite ใหม่หนึ่งครั้ง** บรรทัดแรกของสคริปต์คือ `/// listen Paint` ซึ่งทำให้ LibreSprite โหลดสคริปต์เองทันทีที่หน้าต่างเริ่มวาดหน้าจอ หลังจากนี้ bridge จะเริ่มทำงานพร้อม LibreSprite ทุกครั้งโดยไม่ต้องกดอะไร หากต้องการเริ่มหรือรีสตาร์ตเอง ใช้เมนู **Scripts → libresprite-mcp-bridge**
+```text
+MCP clients:
+  ✔ claude-code     registered: user scope (all projects)
+  ✔ claude-desktop  registered: C:\Users\you\AppData\Roaming\Claude\claude_desktop_config.json
+  · cursor          not-found: not installed
+```
 
-> ถ้าต้องการติดตั้งแค่สคริปต์ (ไม่พิมพ์ config) ใช้ `node dist/index.js install-script [--dir <โฟลเดอร์ผู้ใช้ของ LibreSprite>]`
+จากนั้น
+
+1. **รีสตาร์ต MCP client** เพื่อให้โหลดเซิร์ฟเวอร์
+2. **ปิดแล้วเปิด LibreSprite ใหม่หนึ่งครั้ง** บรรทัดแรกของสคริปต์คือ `/// listen Paint` ซึ่งทำให้ LibreSprite โหลดสคริปต์เองทันทีที่หน้าต่างเริ่มวาดหน้าจอ หลังจากนี้ bridge จะเริ่มทำงานพร้อม LibreSprite ทุกครั้งโดยไม่ต้องกดอะไร หากต้องการเริ่มหรือรีสตาร์ตเอง ใช้เมนู **Scripts → libresprite-mcp-bridge**
+
+อัปเดตเวอร์ชันได้ด้วยการรันคำสั่งเดิมอีกครั้ง ถ้าจะลบทั้งหมด ดู [ถอนการติดตั้ง](#ถอนการติดตั้ง)
+
+### ตัวเลือกของ `setup`
+
+| ตัวเลือก | ผล |
+| --- | --- |
+| `--client claude-code,cursor` | ลงทะเบียนเฉพาะ client ที่ระบุ (`claude-code`, `claude-desktop`, `cursor`, `all`) ค่าเริ่มต้นคือ `all` |
+| `--no-register` | ติดตั้งแค่สคริปต์ bridge แล้วพิมพ์ config ให้นำไปวางเอง |
+| `--dir <โฟลเดอร์>` | โฟลเดอร์ผู้ใช้ของ LibreSprite กรณีไม่ได้อยู่ที่ตำแหน่งปกติ |
+
+### ติดตั้งจาก clone (สำหรับพัฒนาต่อ)
+
+```bash
+git clone https://github.com/Steper158X/libresprite_mcp.git
+cd libresprite_mcp
+npm install            # build เซิร์ฟเวอร์เป็น dist/index.js ให้ด้วย
+node dist/index.js setup
+```
+
+แบบ clone จะลงทะเบียนตำแหน่งเดิม (`node <clone>/dist/index.js`) build ใหม่แล้วรีสตาร์ต client ก็ใช้ได้เลย
 
 ## เชื่อมกับ MCP client
+
+`setup` ทำส่วนนี้ให้แล้วสำหรับ Claude Code, Claude Desktop และ Cursor ถ้าใช้ client อื่น ให้รัน `setup --no-register` แล้วนำสิ่งที่พิมพ์ออกมาไปวาง หน้าตาประมาณนี้
 
 **Claude Code**
 
 ```bash
-claude mcp add libresprite -- node /path/เต็ม/ไปยัง/libresprite_mcp/dist/index.js
+claude mcp add --scope user libresprite -- node /path/เต็ม/ไปยัง/dist/index.js
 ```
 
-**Claude Desktop / Cursor / client อื่นที่ตั้งค่าด้วย JSON**
+**client ที่ตั้งค่าด้วย JSON**
 
 ```json
 {
   "mcpServers": {
     "libresprite": {
       "command": "node",
-      "args": ["/path/เต็ม/ไปยัง/libresprite_mcp/dist/index.js"]
+      "args": ["/path/เต็ม/ไปยัง/dist/index.js"]
     }
   }
 }
@@ -263,15 +304,17 @@ claude mcp add libresprite -- node /path/เต็ม/ไปยัง/libresprit
 | `get_status` บอก `offline` ทั้งที่เปิด LibreSprite อยู่ | LibreSprite ถูกเปิดก่อนติดตั้งสคริปต์ ให้ปิดแล้วเปิดใหม่ หรือรัน **Scripts → libresprite-mcp-bridge** และตรวจว่ามีไฟล์สคริปต์ในโฟลเดอร์ scripts |
 | `Port 7787 is already in use` | มี MCP client อีกตัวรันเซิร์ฟเวอร์อยู่ ปิดตัวนั้น หรือให้ตัวหนึ่งใช้ `LIBRESPRITE_MCP_PORT` อื่น (แล้วรัน `install-script` ใหม่โดยตั้งพอร์ตนั้นใน environment) |
 | `LibreSprite did not answer … (a dialog may be open)` | มี dialog ค้างใน LibreSprite ซึ่งบล็อกสคริปต์ ปิด dialog แล้วลองใหม่ |
-| คอนโซลของ LibreSprite แจ้ง token ไม่ถูกต้อง | config เปลี่ยน ให้รัน `node dist/index.js install-script` แล้วเปิด LibreSprite ใหม่ |
+| คอนโซลของ LibreSprite แจ้ง token ไม่ถูกต้อง | config เปลี่ยน ให้รัน `setup` อีกครั้งแล้วเปิด LibreSprite ใหม่ |
 | งานที่ AI วาดไม่อยู่ในประวัติ undo ของ LibreSprite | เป็นพฤติกรรมปกติ ใช้เครื่องมือ `undo` |
 | หน้า preview ไม่ขึ้นภาพ | preview อัปเดตหลังคำสั่งวาดขณะเปิดหน้าไว้เท่านั้น ลองวาดอะไรสักอย่าง หรือดูลิงก์จาก `get_status` |
 
 ## ถอนการติดตั้ง
 
-1. ลบเซิร์ฟเวอร์ออกจาก MCP client (`claude mcp remove libresprite` หรือลบรายการใน JSON)
-2. ลบ `libresprite-mcp-bridge.js` ออกจากโฟลเดอร์ `scripts` ของ LibreSprite
-3. ลบ `~/.libresprite-mcp/` และถ้าต้องการ ลบ `<temp>/libresprite-mcp/` ด้วย
+```bash
+npx -y libresprite-mcp@latest uninstall
+```
+
+คำสั่งนี้ถอดเซิร์ฟเวอร์ออกจาก Claude Code, Claude Desktop และ Cursor ลบสคริปต์ bridge ออกจากโฟลเดอร์ `scripts` ของ LibreSprite และลบ `~/.libresprite-mcp/app/` แต่จะเก็บ `~/.libresprite-mcp/config.json` (พอร์ตและ token) และ `<temp>/libresprite-mcp/` ไว้ ลบเองได้ถ้าต้องการ
 
 ## สำหรับนักพัฒนา
 
@@ -290,7 +333,8 @@ node scripts/live-smoke.ts "C:/Program Files/LibreSprite/libresprite.exe"
 
 ```
 libresprite-script/libresprite-mcp-bridge.js   สคริปต์ที่รันใน LibreSprite
-src/index.ts          CLI: serve / install-script / setup
+src/index.ts          CLI: serve / setup / uninstall / install-script
+src/clients.ts        ลงทะเบียนกับ Claude Code, Claude Desktop, Cursor
 src/server.ts         MCP server และคำแนะนำสำหรับ AI
 src/bridge.ts         HTTP server: long-poll ของ bridge, หน้า preview, SSE
 src/context.ts        การเลือกโหมด, ประวัติ undo, ฟังก์ชันช่วยของเครื่องมือ
