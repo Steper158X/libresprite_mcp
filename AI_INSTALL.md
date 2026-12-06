@@ -44,6 +44,13 @@ https://github.com/LibreSprite/LibreSprite/releases
 npx -y libresprite-mcp@latest setup
 ```
 
+If npm answers `404 Not Found` or the registry cannot be reached, install straight from GitHub
+instead (takes a minute longer because it builds), and use this form in the later steps too:
+
+```bash
+npx -y github:Steper158X/libresprite_mcp setup
+```
+
 This one command:
 
 1. Writes the bridge script into LibreSprite's `scripts` folder.
