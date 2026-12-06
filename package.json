@@ -1,6 +1,6 @@
 {
   "name": "libresprite-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MCP server for LibreSprite: draws live inside the running app, or offline into .ase/.png/.gif files when the app is closed",
   "type": "module",
   "license": "MIT",
@@ -16,7 +16,6 @@
     "dist",
     "libresprite-script",
     "README.md",
-    "README.th.md",
     "AI_INSTALL.md"
   ],
   "engines": {

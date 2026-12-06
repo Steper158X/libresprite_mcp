@@ -1,8 +1,19 @@
-[English](README.md) | **ภาษาไทย**
+[English](../README.md) | **ภาษาไทย**
 
 # LibreSprite MCP
 
 เซิร์ฟเวอร์ [MCP](https://modelcontextprotocol.io) ที่ให้ผู้ช่วย AI (Claude Code, Claude Desktop, Cursor หรือ MCP client ตัวอื่น) วาดและทำ animation แบบ pixel art ใน **[LibreSprite](https://libresprite.github.io/)**
+
+## ให้ AI ติดตั้งให้
+
+คัดลอกข้อความนี้ไปวางใน Claude Code, Cursor, Codex หรือ AI ตัวไหนก็ได้ที่รันคำสั่งได้ AI จะทำตาม [AI_INSTALL.md](https://github.com/Steper158X/libresprite_mcp/blob/main/AI_INSTALL.md) คือตรวจ Node.js รัน setup จัดการ client ที่ `setup` ไม่รู้จัก แล้วบอกว่าต้องรีสตาร์ตอะไร
+
+```text
+Install LibreSprite MCP for me by following
+https://raw.githubusercontent.com/Steper158X/libresprite_mcp/main/AI_INSTALL.md
+```
+
+อยากรันคำสั่งเอง? ดูหัวข้อ [ติดตั้ง](#ติดตั้ง)
 
 | โหมด | ใช้เมื่อ | การทำงาน |
 | --- | --- | --- |
@@ -17,29 +28,30 @@
 
 ## ตัวอย่างผลงาน
 
-ภาพเคลื่อนไหวทั้งสองชิ้นวาดด้วยเครื่องมือของเซิร์ฟเวอร์นี้ทั้งหมด: [`scripts/make-demos.ts`](scripts/make-demos.ts) เรียก MCP tool 198 ครั้ง ซึ่งเป็นคำสั่งเดียวกับที่ AI client เรียก รันเองได้ด้วย `npm run demos` (offline) หรือ `LIBRESPRITE_MODE=live npm run demos` เพื่อดูการวาดสดใน LibreSprite ทั้งสองโหมดได้พิกเซลตรงกันทุกจุด
+ภาพเคลื่อนไหวทั้งสองชิ้นวาดด้วยเครื่องมือของเซิร์ฟเวอร์นี้ทั้งหมด: [`scripts/make-demos.ts`](../scripts/make-demos.ts) เรียก MCP tool 198 ครั้ง ซึ่งเป็นคำสั่งเดียวกับที่ AI client เรียก รันเองได้ด้วย `npm run demos` (offline) หรือ `LIBRESPRITE_MODE=live npm run demos` เพื่อดูการวาดสดใน LibreSprite ทั้งสองโหมดได้พิกเซลตรงกันทุกจุด
 
 | กองไฟยามค่ำคืน (64×64, 7 layer, 6 เฟรม) | สไลม์กระโดด (32×32, 3 layer, 8 เฟรม) |
 | :---: | :---: |
-| ![กองไฟใต้ท้องฟ้าเต็มไปด้วยดาว วาดด้วย LibreSprite MCP](docs/demo-campfire.gif) | ![สไลม์สีเขียวกระโดดแบบ squash and stretch วาดด้วย LibreSprite MCP](docs/demo-slime.gif) |
+| ![กองไฟใต้ท้องฟ้าเต็มไปด้วยดาว วาดด้วย LibreSprite MCP](demo-campfire.gif) | ![สไลม์สีเขียวกระโดดแบบ squash and stretch วาดด้วย LibreSprite MCP](demo-slime.gif) |
 | ไฟลุกไหว ประกายไฟลอยขึ้น ดาวกระพริบ แสงเรืองเต้น | ยืดหดตัว (squash and stretch) เงาเล็กลงตอนลอย หลับตาตอนลงพื้น |
 
 ขั้นตอนการวาดกองไฟทีละ layer:
 
 | 1. ท้องฟ้า ดวงจันทร์ ดาว | 2. เนินเขาและต้นสน | 3. พื้น ฟืน ถ่านไฟ | 4. แสงเรืองและเปลวไฟ |
 | :---: | :---: | :---: | :---: |
-| ![ขั้นที่ 1](docs/steps/campfire-1-sky.png) | ![ขั้นที่ 2](docs/steps/campfire-2-hills.png) | ![ขั้นที่ 3](docs/steps/campfire-3-ground.png) | ![ขั้นที่ 4](docs/steps/campfire-4-fire.png) |
+| ![ขั้นที่ 1](steps/campfire-1-sky.png) | ![ขั้นที่ 2](steps/campfire-2-hills.png) | ![ขั้นที่ 3](steps/campfire-3-ground.png) | ![ขั้นที่ 4](steps/campfire-4-fire.png) |
 
 เฟรมของสไลม์ในรูป sprite sheet (`export_spritesheet`):
 
-![Sprite sheet ของสไลม์](docs/demo-slime-sheet.png)
+![Sprite sheet ของสไลม์](demo-slime-sheet.png)
 
-ไฟล์ต้นฉบับอยู่ที่ [`docs/demo-campfire.ase`](docs/demo-campfire.ase) และ [`docs/demo-slime.ase`](docs/demo-slime.ase) เปิดใน LibreSprite เพื่อดูแต่ละ layer ได้
+ไฟล์ต้นฉบับอยู่ที่ [`docs/demo-campfire.ase`](demo-campfire.ase) และ [`docs/demo-slime.ase`](demo-slime.ase) เปิดใน LibreSprite เพื่อดูแต่ละ layer ได้
 
 ---
 
 ## สารบัญ
 
+- [ให้ AI ติดตั้งให้](#ให้-ai-ติดตั้งให้)
 - [ตัวอย่างผลงาน](#ตัวอย่างผลงาน)
 - [สิ่งที่ต้องมี](#สิ่งที่ต้องมี)
 - [ติดตั้ง](#ติดตั้ง)
@@ -72,15 +84,6 @@ npx -y libresprite-mcp@latest setup
 ```
 
 ถ้าไม่อยากโหลดจาก npm ก็ติดตั้งตรงจาก GitHub ได้เหมือนกัน: `npx -y github:Steper158X/libresprite_mcp setup`
-
-### ให้ AI ติดตั้งให้
-
-คัดลอกข้อความนี้ไปวางใน Claude Code, Cursor, Codex หรือ AI ตัวไหนก็ได้ที่รันคำสั่งได้ AI จะทำตาม [AI_INSTALL.md](AI_INSTALL.md) คือตรวจ Node.js รัน setup จัดการ client ที่ `setup` ไม่รู้จัก แล้วบอกว่าต้องรีสตาร์ตอะไร
-
-```text
-Install LibreSprite MCP for me by following
-https://raw.githubusercontent.com/Steper158X/libresprite_mcp/main/AI_INSTALL.md
-```
 
 `setup` ทำสามอย่างและพิมพ์บอกว่าทำอะไรไปบ้าง
 

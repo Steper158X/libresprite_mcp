@@ -1,8 +1,19 @@
-**English** | [ภาษาไทย](README.th.md)
+**English** | [ภาษาไทย](https://github.com/Steper158X/libresprite_mcp/blob/main/docs/README.th.md)
 
 # LibreSprite MCP
 
 An [MCP](https://modelcontextprotocol.io) server that lets an AI assistant (Claude Code, Claude Desktop, Cursor, or any MCP client) draw and animate pixel art in **[LibreSprite](https://libresprite.github.io/)**.
+
+## Let your AI assistant install it
+
+Paste this into Claude Code, Cursor, Codex or any assistant that can run commands. It follows [AI_INSTALL.md](https://github.com/Steper158X/libresprite_mcp/blob/main/AI_INSTALL.md): checks Node.js, runs setup, handles clients that `setup` does not know, and tells you what to restart.
+
+```text
+Install LibreSprite MCP for me by following
+https://raw.githubusercontent.com/Steper158X/libresprite_mcp/main/AI_INSTALL.md
+```
+
+Prefer to run the command yourself? See [Install](#install).
 
 | Mode | When | What happens |
 | --- | --- | --- |
@@ -17,29 +28,30 @@ Tested with **LibreSprite 1.3 on Windows**. The server itself runs anywhere Node
 
 ## Examples
 
-Both animations were drawn entirely with this server's tools: [`scripts/make-demos.ts`](scripts/make-demos.ts) makes 198 MCP tool calls, the same calls an AI client makes. Run it with `npm run demos` (offline) or `LIBRESPRITE_MODE=live npm run demos` to watch it being drawn in LibreSprite; both modes produce identical pixels.
+Both animations were drawn entirely with this server's tools: [`scripts/make-demos.ts`](https://github.com/Steper158X/libresprite_mcp/blob/main/scripts/make-demos.ts) makes 198 MCP tool calls, the same calls an AI client makes. Run it with `npm run demos` (offline) or `LIBRESPRITE_MODE=live npm run demos` to watch it being drawn in LibreSprite; both modes produce identical pixels.
 
 | Campfire night (64×64, 7 layers, 6 frames) | Bouncing slime (32×32, 3 layers, 8 frames) |
 | :---: | :---: |
-| ![Animated campfire under a starry sky, drawn with LibreSprite MCP](docs/demo-campfire.gif) | ![Bouncing green slime with squash and stretch, drawn with LibreSprite MCP](docs/demo-slime.gif) |
+| ![Animated campfire under a starry sky, drawn with LibreSprite MCP](https://raw.githubusercontent.com/Steper158X/libresprite_mcp/main/docs/demo-campfire.gif) | ![Bouncing green slime with squash and stretch, drawn with LibreSprite MCP](https://raw.githubusercontent.com/Steper158X/libresprite_mcp/main/docs/demo-slime.gif) |
 | Flickering fire, rising sparks, twinkling stars, pulsing glow | Squash and stretch, shrinking shadow, blink on landing |
 
 The campfire, built layer by layer:
 
 | 1. Sky, moon, stars | 2. Hills and pines | 3. Ground, logs, embers | 4. Glow and fire |
 | :---: | :---: | :---: | :---: |
-| ![Step 1](docs/steps/campfire-1-sky.png) | ![Step 2](docs/steps/campfire-2-hills.png) | ![Step 3](docs/steps/campfire-3-ground.png) | ![Step 4](docs/steps/campfire-4-fire.png) |
+| ![Step 1](https://raw.githubusercontent.com/Steper158X/libresprite_mcp/main/docs/steps/campfire-1-sky.png) | ![Step 2](https://raw.githubusercontent.com/Steper158X/libresprite_mcp/main/docs/steps/campfire-2-hills.png) | ![Step 3](https://raw.githubusercontent.com/Steper158X/libresprite_mcp/main/docs/steps/campfire-3-ground.png) | ![Step 4](https://raw.githubusercontent.com/Steper158X/libresprite_mcp/main/docs/steps/campfire-4-fire.png) |
 
 The slime's frames as a sprite sheet (`export_spritesheet`):
 
-![Slime sprite sheet](docs/demo-slime-sheet.png)
+![Slime sprite sheet](https://raw.githubusercontent.com/Steper158X/libresprite_mcp/main/docs/demo-slime-sheet.png)
 
-The source sprites are in [`docs/demo-campfire.ase`](docs/demo-campfire.ase) and [`docs/demo-slime.ase`](docs/demo-slime.ase); open them in LibreSprite to see the layers.
+The source sprites are in [`docs/demo-campfire.ase`](https://github.com/Steper158X/libresprite_mcp/blob/main/docs/demo-campfire.ase) and [`docs/demo-slime.ase`](https://github.com/Steper158X/libresprite_mcp/blob/main/docs/demo-slime.ase); open them in LibreSprite to see the layers.
 
 ---
 
 ## Contents
 
+- [Let your AI assistant install it](#let-your-ai-assistant-install-it)
 - [Examples](#examples)
 - [Requirements](#requirements)
 - [Install](#install)
@@ -72,15 +84,6 @@ npx -y libresprite-mcp@latest setup
 ```
 
 Without npm's registry, the same works straight from GitHub: `npx -y github:Steper158X/libresprite_mcp setup`.
-
-### Let your AI assistant install it
-
-Paste this into Claude Code, Cursor, Codex or any assistant that can run commands. It follows [AI_INSTALL.md](AI_INSTALL.md): checks Node.js, runs setup, handles clients that `setup` does not know, and tells you what to restart.
-
-```text
-Install LibreSprite MCP for me by following
-https://raw.githubusercontent.com/Steper158X/libresprite_mcp/main/AI_INSTALL.md
-```
 
 `setup` does three things and prints what it did:
 
