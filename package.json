@@ -1,0 +1,42 @@
+{
+  "name": "libresprite-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for LibreSprite: draws live inside the running app, or offline into .ase/.png/.gif files when the app is closed",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "libresprite-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "libresprite-script",
+    "README.md",
+    "README.th.md"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/index.ts",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/",
+    "typecheck": "tsc --noEmit",
+    "install-script": "node src/index.ts install-script",
+    "setup": "node src/index.ts setup",
+    "demos": "node scripts/make-demos.ts"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.8.0",
+    "zod": "^4.6.7"
+  },
+  "keywords": [
+    "libresprite",
+    "mcp",
+    "pixel-art",
+    "model-context-protocol"
+  ]
+}
