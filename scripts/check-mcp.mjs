@@ -1,4 +1,4 @@
-// End-to-end check over stdio. --live only inspects the open document.
+// --live inspects the open document. --create-test permits a new tab if none is open.
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -39,11 +39,36 @@ try {
   const status = await call('get_status');
   if (live) {
     assert.equal(status.mode, 'live');
-    assert.ok(status.libresprite.connected && status.hasSprite, 'Open a test sprite in LibreSprite first');
+    console.log(`Bridge: connected=${status.libresprite.connected}, hasSprite=${status.hasSprite}`);
+    assert.ok(status.libresprite.connected, 'LibreSprite bridge disconnected during get_status');
+    let created = false;
+    if (!status.hasSprite) {
+      // get_status also returns hasSprite=false on a failed ping. Confirm before opening a tab.
+      const probe = await client.callTool({ name: 'get_sprite_info', arguments: {} });
+      if (probe.isError) {
+        const reason = probe.content.find(item => item.type === 'text')?.text ?? 'No details';
+        assert.match(reason, /No sprite is open in LibreSprite/i, `Live inspection failed: ${reason}`);
+        assert.ok(process.argv.includes('--create-test'), 'Open a sprite or pass --create-test');
+        // The tab outlives this check. Keep its backing file outside the scratch directory.
+        const path = join(mkdtempSync(join(tmpdir(), 'libresprite-live-')), 'preview-check.ase');
+        const canvas = await call('create_canvas', { width: 16, height: 16, background: '#336699', path });
+        assert.equal(canvas.mode, 'live');
+        assert.equal(canvas.size, '16x16');
+        created = true;
+        console.log('Opened preview-check.ase in a new tab. It can be closed after the test.');
+      }
+    }
     const view = await client.callTool({ name: 'view_sprite', arguments: { maxSize: 128 } });
     const image = view.content.find(item => item.type === 'image');
-    assert.ok(image, 'Live preview unavailable');
-    assert.ok(decodePng(Buffer.from(image.data, 'base64')).width > 0);
+    assert.ok(image, `Live preview unavailable: ${view.content.find(item => item.type === 'text')?.text}`);
+    const preview = decodePng(Buffer.from(image.data, 'base64'));
+    assert.ok(preview.width > 0 && preview.height > 0);
+    if (created) {
+      assert.equal(preview.width, 128);
+      assert.equal(preview.height, 128);
+      assert.deepEqual(Array.from(preview.data.subarray(0, 4)), [51, 102, 153, 255]);
+    }
+    console.log(`Live PNG verified: ${preview.width}x${preview.height}`);
   } else {
     assert.equal(status.mode, 'offline');
     const ase = join(dir, 'check.ase');

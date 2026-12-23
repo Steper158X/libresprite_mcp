@@ -11,7 +11,7 @@ import { registerInspectTools } from "./tools/inspect.ts";
 import { registerLayerTools } from "./tools/layers.ts";
 import { registerSpriteTools } from "./tools/sprite.ts";
 
-export const VERSION = "0.1.1";
+export const VERSION = "0.2.0";
 
 const INSTRUCTIONS = `Tools for drawing pixel art in LibreSprite.
 
