@@ -27,6 +27,7 @@ export class Router {
   readonly live: LiveBackend;
   readonly offline: OfflineBackend;
   readonly mode: Mode;
+  private applyingHistory = false;
   private undoStack: HistoryEntry[] = [];
   private redoStack: HistoryEntry[] = [];
 
@@ -84,21 +85,29 @@ export class Router {
   async undo(redo: boolean): Promise<{ label: string; layer: number; frame: number } | null> {
     const from = redo ? this.redoStack : this.undoStack;
     const to = redo ? this.undoStack : this.redoStack;
-    const entry = from.pop();
+    if (this.applyingHistory) throw new Error("An undo or redo is already in progress");
+    const entry = from.at(-1);
     if (!entry) return null;
-    const { backend } = await this.backend();
-    if (backend.kind !== entry.kind) {
-      from.push(entry);
-      throw new Error(`That change was made in ${entry.kind} mode; the active backend is ${backend.kind}.`);
+    this.applyingHistory = true;
+    try {
+      const { backend } = await this.backend();
+      if (backend.kind !== entry.kind) {
+        throw new Error(`That change was made in ${entry.kind} mode; the active backend is ${backend.kind}.`);
+      }
+      const current = await backend.readLayer(entry.layer, entry.frame);
+      const target = redo ? entry.after : entry.before;
+      // Only revert pixels the change touched, so later manual edits elsewhere survive.
+      const restored = current.clone();
+      for (const [x, y] of diffRasters(entry.before, entry.after)) restored.set(x, y, target.get(x, y));
+      await backend.writeLayer(entry.layer, entry.frame, current, restored);
+      if (from.at(-1) === entry) {
+        from.pop();
+        to.push(entry);
+      }
+      return { label: entry.label, layer: entry.layer, frame: entry.frame };
+    } finally {
+      this.applyingHistory = false;
     }
-    const current = await backend.readLayer(entry.layer, entry.frame);
-    const target = redo ? entry.after : entry.before;
-    // Only revert pixels the change touched, so later manual edits elsewhere survive.
-    const restored = current.clone();
-    for (const [x, y] of diffRasters(entry.before, entry.after)) restored.set(x, y, target.get(x, y));
-    await backend.writeLayer(entry.layer, entry.frame, current, restored);
-    to.push(entry);
-    return { label: entry.label, layer: entry.layer, frame: entry.frame };
   }
 
   // ------------------------------------------------------------- preview

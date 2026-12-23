@@ -127,7 +127,7 @@ export function colorRamp(base: Rgba, steps: number, hueShift = 12): Rgba[] {
     const delta = ((shiftTarget - h + 540) % 360) - 180;
     const hue = h + Math.sign(delta) * Math.min(Math.abs(delta), Math.abs(t) * hueShift);
     const sat = t < 0 ? s + Math.abs(t) * 0.08 : s - t * 0.12;
-    out.push(hslToRgb(hue, sat, lightness));
+    out.push(hslToRgb(hue, sat, lightness, getA(base)));
   }
   return out;
 }

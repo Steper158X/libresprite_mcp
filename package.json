@@ -15,6 +15,7 @@
   "files": [
     "dist",
     "libresprite-script",
+    "skills",
     "README.md",
     "AI_INSTALL.md"
   ],

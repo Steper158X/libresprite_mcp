@@ -76,9 +76,10 @@ export class Bridge {
       });
       server.listen(this.port, "127.0.0.1", () => {
         this.server = server;
+        const monitor = setInterval(() => this.checkConnection(), 1000).unref();
+        server.once("close", () => clearInterval(monitor));
         resolve();
       });
-      setInterval(() => this.checkConnection(), 1000).unref();
     });
   }
 
@@ -89,8 +90,18 @@ export class Bridge {
     }
     this.queue = [];
     this.inflight.clear();
+    if (this.held) {
+      clearTimeout(this.held.timer);
+      json(this.held.res, 200, { cmds: [] });
+      this.held = null;
+    }
+    this.lastSeen = 0;
+    this.hello = null;
+    this.checkConnection();
     for (const c of this.sseClients) c.end();
+    this.sseClients.clear();
     this.server?.close();
+    this.server = null;
   }
 
   get isConnected(): boolean {
@@ -177,7 +188,9 @@ export class Bridge {
   }
 
   previewUrl(): string {
-    return `http://127.0.0.1:${this.port}/`;
+    const address = this.server?.address();
+    const port = address && typeof address !== "string" ? address.port : this.port;
+    return `http://127.0.0.1:${port}/`;
   }
 
   private broadcast(event: string, data: unknown): void {
@@ -243,15 +256,24 @@ export class Bridge {
   }
 
   private onPoll(body: string, res: ServerResponse): void {
-    this.lastSeen = Date.now();
-    this.everConnected = true;
     let msg: { hello?: HelloInfo; results?: Array<{ id: string; ok: boolean; result?: unknown; error?: string }> } = {};
     try {
-      msg = body ? JSON.parse(body) : {};
+      msg = JSON.parse(body);
     } catch {
       json(res, 400, { error: "invalid JSON" });
       return;
     }
+    if (
+      !msg || typeof msg !== "object" || Array.isArray(msg) ||
+      (msg.hello !== undefined && (!msg.hello || typeof msg.hello !== "object" || Array.isArray(msg.hello))) ||
+      (msg.results !== undefined && (!Array.isArray(msg.results) ||
+        msg.results.some((r) => !r || typeof r.id !== "string" || typeof r.ok !== "boolean")))
+    ) {
+      json(res, 400, { error: "invalid bridge poll" });
+      return;
+    }
+    this.lastSeen = Date.now();
+    this.everConnected = true;
     if (msg.hello) this.hello = msg.hello;
     for (const r of msg.results ?? []) {
       const p = this.inflight.get(r.id);

@@ -1,6 +1,11 @@
 import { getA, getB, getG, getR, rgba, type Rgba } from "./color.ts";
 import type { Raster } from "./raster.ts";
 
+/** GIF delays are centiseconds. Keep the encoder's two-tick minimum. */
+export function gifDelayMs(ms: number): number {
+  return Math.max(2, Math.round(ms / 10)) * 10;
+}
+
 /**
  * Animated GIF encoder. Pixels with alpha < 128 become transparent. When the
  * frames use more than 255 colours they are reduced with a median cut.
@@ -84,7 +89,7 @@ export function encodeGif(frames: Raster[], delaysMs: number[], opts: { loop?: n
     gce[1] = 0xf9;
     gce[2] = 4;
     gce[3] = (hasTransparent ? 2 << 2 : 1 << 2) | (hasTransparent ? 1 : 0);
-    gce.writeUInt16LE(Math.max(2, Math.round((delaysMs[fi] ?? 100) / 10)), 4);
+    gce.writeUInt16LE(gifDelayMs(delaysMs[fi] ?? 100) / 10, 4);
     gce[6] = 0;
     gce[7] = 0;
     parts.push(gce);
@@ -158,6 +163,8 @@ function lzw(indices: Uint8Array, minCode: number): Uint8Array {
     prefix = k;
   }
   emit(prefix);
+  // Reading the final prefix can grow the decoder's dictionary by one entry.
+  if (next === (1 << codeSize) && codeSize < 12) codeSize++;
   emit(eoi);
   if (curBits > 0) out.push(cur & 255);
   return Uint8Array.from(out);

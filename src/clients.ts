@@ -1,6 +1,6 @@
 // Register / unregister this server with MCP clients found on the machine.
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,7 +28,7 @@ function appDir(): string {
 
 /**
  * Decide what MCP clients should run. A git clone is referenced in place; an npx run lives in a
- * cache that npm may clean, so the single-file bundle (plus the bridge template) is copied into
+ * cache that npm may clean, so the bundle, bridge template, and skills are copied into
  * ~/.libresprite-mcp/app and that copy is registered instead.
  */
 export function resolveLaunch(): { launch: Launch; copiedTo?: string } {
@@ -44,6 +44,7 @@ export function resolveLaunch(): { launch: Launch; copiedTo?: string } {
     copyFileSync(self, entry);
     const template = fileURLToPath(new URL(`../libresprite-script/${SCRIPT_NAME}`, import.meta.url));
     copyFileSync(template, join(root, "libresprite-script", SCRIPT_NAME));
+    cpSync(new URL("../skills/", import.meta.url), join(root, "skills"), { recursive: true });
     copiedTo = root;
   }
   return { launch: { command: process.execPath, args: [entry.replace(/\\/g, "/")] }, copiedTo };

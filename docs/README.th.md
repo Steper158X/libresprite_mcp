@@ -15,6 +15,15 @@ https://raw.githubusercontent.com/Steper158X/libresprite_mcp/main/AI_INSTALL.md
 
 อยากรันคำสั่งเอง? ดูหัวข้อ [ติดตั้ง](#ติดตั้ง)
 
+## Agent Skills
+
+| Skill | ใช้เมื่อ |
+| --- | --- |
+| [LibreSprite Animation](../skills/libresprite-animation/SKILL.md) | วางท่าหลัก กำหนดเวลาเฟรม ทำ GIF แบบวนซ้ำ หรือส่งออก sprite sheet |
+| [LibreSprite Pixel Studio](../skills/libresprite-pixel-studio/SKILL.md) | วางแนวภาพ แบ่งเลเยอร์ เลือกสีและแสง แล้ววาดฉาก ตัวละคร หรือ UI ที่แก้ไขต่อได้ |
+
+ติดตั้ง LibreSprite MCP ก่อน จากนั้นส่ง `SKILL.md` ที่เหมาะกับงานให้ AI หรือให้ AI โหลด resource ที่ตรงกันจาก `libresprite://skills/` หาก MCP client รองรับ
+
 | โหมด | ใช้เมื่อ | การทำงาน |
 | --- | --- | --- |
 | **Live (เรียลไทม์)** | เปิด LibreSprite อยู่ | ทุกเส้นที่ AI วาดจะขึ้นบน canvas ของ LibreSprite ทันที คุณดู ซูม หรือวาดไปพร้อมกันได้ |
@@ -52,6 +61,7 @@ https://raw.githubusercontent.com/Steper158X/libresprite_mcp/main/AI_INSTALL.md
 ## สารบัญ
 
 - [ให้ AI ติดตั้งให้](#ให้-ai-ติดตั้งให้)
+- [Agent Skills](#agent-skills)
 - [ตัวอย่างผลงาน](#ตัวอย่างผลงาน)
 - [สิ่งที่ต้องมี](#สิ่งที่ต้องมี)
 - [ติดตั้ง](#ติดตั้ง)

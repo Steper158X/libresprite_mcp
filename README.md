@@ -15,6 +15,15 @@ https://raw.githubusercontent.com/Steper158X/libresprite_mcp/main/AI_INSTALL.md
 
 Prefer to run the command yourself? See [Install](#install).
 
+## Agent Skills
+
+| Skill | Use it for |
+| --- | --- |
+| [LibreSprite Animation](https://github.com/Steper158X/libresprite_mcp/blob/main/skills/libresprite-animation/SKILL.md) | Key poses, timing, looping GIFs, and sprite sheets. |
+| [LibreSprite Pixel Studio](https://github.com/Steper158X/libresprite_mcp/blob/main/skills/libresprite-pixel-studio/SKILL.md) | Art direction, layers, palette, lighting, and editable scenes, sprites, or UI. |
+
+Install LibreSprite MCP first. Then give your assistant the relevant `SKILL.md`, or ask it to load the matching `libresprite://skills/` resource if your client supports MCP resources.
+
 | Mode | When | What happens |
 | --- | --- | --- |
 | **Live** | LibreSprite is open | Every stroke appears on LibreSprite's canvas as the AI draws. You can watch, zoom and draw alongside it. |
@@ -52,6 +61,7 @@ The source sprites are in [`docs/demo-campfire.ase`](https://github.com/Steper15
 ## Contents
 
 - [Let your AI assistant install it](#let-your-ai-assistant-install-it)
+- [Agent Skills](#agent-skills)
 - [Examples](#examples)
 - [Requirements](#requirements)
 - [Install](#install)

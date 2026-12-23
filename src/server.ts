@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { OfflineBackend } from "./backend.ts";
@@ -10,7 +11,7 @@ import { registerInspectTools } from "./tools/inspect.ts";
 import { registerLayerTools } from "./tools/layers.ts";
 import { registerSpriteTools } from "./tools/sprite.ts";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.1.1";
 
 const INSTRUCTIONS = `Tools for drawing pixel art in LibreSprite.
 
@@ -24,7 +25,25 @@ Workflow for good pixel art:
 3. Block the silhouette with draw_ellipse / draw_rectangle / draw_polygon / fill_area, then add details with draw_rows (text rows plus a color legend, best for faces, hands and anything under ~12 px).
 4. Shade from one light direction, then outline (outline tool or a dark ramp color).
 5. After each pass call view_sprite (region= to zoom) and get_color_stats; fix problems before moving on. undo reverts the last tool call.
-Animation: add_frame (copy=true), redraw what moves, set_frame_duration, check with view_sprite allFrames=true, export_gif.`;
+Animation: add_frame (copy=true), redraw what moves, set_frame_duration, check with view_sprite allFrames=true, export_gif.
+
+For step-by-step animation and pixel-art production guides, see the server’s Skill resources.`;
+
+const SKILLS = [
+  { name: "libresprite-animation", title: "Animate a sprite in LibreSprite", description: "Plan poses, build frames, check timing, and export loops." },
+  { name: "libresprite-pixel-studio", title: "Pixel art studio for LibreSprite MCP", description: "Plan and paint editable scenes, characters, props, icons, and UI." },
+] as const;
+
+function registerSkills(server: McpServer): void {
+  for (const { name, title, description } of SKILLS) {
+    const uri = `libresprite://skills/${name}`;
+    const path = new URL(`../skills/${name}/SKILL.md`, import.meta.url);
+    const mimeType = "text/markdown";
+    server.registerResource(name, uri, { title, description, mimeType }, async () => ({
+      contents: [{ uri, mimeType, text: await readFile(path, "utf8") }],
+    }));
+  }
+}
 
 export async function startServer(): Promise<void> {
   const cfg = loadConfig();
@@ -39,6 +58,7 @@ export async function startServer(): Promise<void> {
   registerLayerTools(server, router);
   registerDrawTools(server, router);
   registerInspectTools(server, router);
+  registerSkills(server);
 
   const transport = new StdioServerTransport();
   let closing = false;

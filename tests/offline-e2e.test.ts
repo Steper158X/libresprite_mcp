@@ -46,6 +46,22 @@ async function call(name: string, args: Record<string, unknown> = {}) {
   return { json: text ? JSON.parse(text) : null, content: r.content };
 }
 
+test("lists and reads both pixel-art skills over MCP", async () => {
+  const { resources } = await client.listResources();
+  for (const name of ["libresprite-animation", "libresprite-pixel-studio"]) {
+    const uri = `libresprite://skills/${name}`;
+    const resource = resources.find((r) => r.uri === uri);
+    assert.equal(resource?.name, name);
+    assert.equal(resource?.mimeType, "text/markdown");
+    const { contents } = await client.readResource({ uri });
+    assert.equal(contents.length, 1);
+    const content = contents[0];
+    assert.ok(content && "text" in content);
+    assert.equal(content.uri, uri);
+    assert.equal(content.text, readFileSync(new URL(`../skills/${name}/SKILL.md`, import.meta.url), "utf8"));
+  }
+});
+
 test("offline drawing session produces .ase, png and gif files", async () => {
   const ase = join(dir, "cat.ase");
   const status = await call("get_status");

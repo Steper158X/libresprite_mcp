@@ -36,9 +36,11 @@ export function registerInspectTools(server: McpServer, router: Router): void {
       try {
         const { backend, note } = await router.backend();
         const info = await backend.info();
+        const snapshot = allFrames && layer === undefined && backend.kind === "live" ? await backend.snapshot() : null;
         const render = async (f: number): Promise<Raster> => {
-          const img =
-            layer !== undefined ? await backend.readLayer(resolveLayer(info, layer), f) : await backend.composite(f);
+          const img = layer !== undefined
+            ? await backend.readLayer(resolveLayer(info, layer), f)
+            : snapshot?.composite(f) ?? await backend.composite(f);
           return r ? img.crop(r.x, r.y, r.width, r.height) : img;
         };
         let img: Raster;
@@ -217,7 +219,7 @@ export function registerInspectTools(server: McpServer, router: Router): void {
         "Make a shading ramp from one base color: darker steps shift toward blue, lighter steps toward yellow " +
         "(hue shifting, as pixel artists do). Plan one ramp per material.",
       inputSchema: {
-        base: z.string(),
+        base: z.string().describe("Hex color (#RRGGBB or #RRGGBBAA). Every shade keeps the base alpha."),
         steps: z.number().int().min(2).max(9).optional().describe("Number of colors (default 4)"),
         hueShift: z.number().min(0).max(60).optional().describe("Max hue shift in degrees (default 12)"),
       },

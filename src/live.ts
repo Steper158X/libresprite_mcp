@@ -158,13 +158,8 @@ export class LiveBackend implements Backend {
   }
 
   async composite(frame: number): Promise<Raster> {
-    const info = await this.call<RawInfo>("info");
-    const out = new Raster(info.width, info.height);
-    for (const l of info.layers) {
-      if (!l.isImage || !l.visible) continue;
-      out.draw(await this.readLayer(l.index, frame), 0, 0, { blend: true });
-    }
-    return out;
+    // The scripting API omits layer and cel opacity. Use the same composite as export.
+    return (await this.snapshot()).composite(frame);
   }
 
   async addLayer(name: string, above: number | undefined): Promise<number> {

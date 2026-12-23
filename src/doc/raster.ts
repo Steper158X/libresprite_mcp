@@ -162,7 +162,7 @@ export function linePoints(x0: number, y0: number, x1: number, y1: number): Poin
 
 /** Square brush of size n centred on each point (n=1 is a single pixel). */
 export function stamp(points: Point[], size: number): Point[] {
-  if (size <= 1) return points;
+  if (size <= 1) return dedupe(points);
   const seen = new Set<string>();
   const out: Point[] = [];
   const lo = -Math.floor((size - 1) / 2);

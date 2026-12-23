@@ -6,7 +6,7 @@ import { getWorkdir } from "../backend.ts";
 import { fail, ok, resolveFrame, summary, type Router } from "../context.ts";
 import { writeAse } from "../doc/ase.ts";
 import { parseColor } from "../doc/color.ts";
-import { encodeGif } from "../doc/gif.ts";
+import { encodeGif, gifDelayMs } from "../doc/gif.ts";
 import { encodePng } from "../doc/png.ts";
 import { Raster } from "../doc/raster.ts";
 
@@ -185,7 +185,7 @@ export function registerSpriteTools(server: McpServer, router: Router): void {
         const delays: number[] = [];
         for (let f = from; f <= to; f++) {
           frames.push(flatten(doc.composite(f), background).scale(scale ?? 1));
-          delays.push(doc.frames[f] ?? 100);
+          delays.push(gifDelayMs(doc.frames[f] ?? 100));
         }
         const abs = writeOut(path, encodeGif(frames, delays));
         return ok({ mode: backend.kind, saved: abs, frames: frames.length, durationsMs: delays }, note);

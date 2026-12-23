@@ -1,0 +1,41 @@
+name: MCP production checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        node: ['22.18.0', '24.x']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      LIBRESPRITE_MCP_NO_AUTO_INSTALL: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - name: Verify packaged server through MCP stdio
+        shell: bash
+        run: |
+          set -eu
+          archive=$(npm pack --ignore-scripts --silent)
+          target=$(mktemp -d)
+          tar -xzf "$archive" -C "$target"
+          cd "$target"
+          node "$GITHUB_WORKSPACE/scripts/check-mcp.mjs" package/dist/index.js
